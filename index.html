@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MOIZ — Neural Android</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@200;300;400;600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════
+   MOIZ FINAL — Original Square Robot + Emotions
+   ══════════════════════════════════════════════ */
+:root{
+  --c:    #00e5ff;
+  --c2:   #00b0cc;
+  --teal: #00ffd5;
+  --g:    #00e676;
+  --gold: #ffd600;
+  --mg:   #e040fb;
+  --rd:   #ff1744;
+  --org:  #ff6d00;
+  --bg:   #020810;
+  --bg2:  #040d1a;
+  --panel:rgba(0,229,255,.03);
+  --bdr:  rgba(0,229,255,.15);
+  --glow-s:0 0 12px rgba(0,229,255,.5);
+  --glow-m:0 0 25px rgba(0,229,255,.45),0 0 60px rgba(0,229,255,.15);
+  --glow-l:0 0 45px rgba(0,229,255,.6),0 0 110px rgba(0,229,255,.25);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;min-height:100vh;background:var(--bg);font-family:'Exo 2',sans-serif;color:var(--c);overflow-x:hidden;}
+#bgcanvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+body::after{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.055) 3px,rgba(0,0,0,.055) 4px);}
+
+/* ══ LAYOUT ══ */
+.app{position:relative;z-index:10;display:grid;
+  grid-template-columns:270px 1fr 270px;
+  grid-template-rows:54px 1fr auto;
+  min-height:100vh;max-width:1300px;margin:0 auto;padding:0 10px 20px;}
+
+/* ══ TOPBAR ══ */
+.topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  padding:0 8px;border-bottom:1px solid rgba(0,229,255,.08);
+  background:rgba(2,8,16,.85);backdrop-filter:blur(8px);}
+.tlogo{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:5px;color:var(--c);text-shadow:var(--glow-s);}
+.tright{display:flex;gap:10px;font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(0,229,255,.35);}
+.tpill{padding:3px 11px;border:1px solid rgba(0,229,255,.12);border-radius:20px;
+  background:rgba(0,229,255,.02);display:flex;align-items:center;gap:5px;}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--g);
+  box-shadow:0 0 6px var(--g);animation:pdot 1.5s ease-in-out infinite;}
+@keyframes pdot{0%,100%{transform:scale(1)}50%{transform:scale(1.7);opacity:.4}}
+
+/* ══ SIDE PANELS ══ */
+.lp,.rp{display:flex;flex-direction:column;gap:11px;padding:16px 10px;}
+.card{background:var(--panel);border:1px solid var(--bdr);border-radius:11px;
+  padding:13px 14px;position:relative;overflow:hidden;}
+.card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,229,255,.35),transparent);}
+.ct{font-family:'Rajdhani',sans-serif;font-size:8px;font-weight:700;
+  letter-spacing:4px;color:rgba(0,229,255,.28);margin-bottom:10px;
+  display:flex;align-items:center;gap:7px;}
+.ct::before{content:'';width:14px;height:1px;background:rgba(0,229,255,.28);}
+
+/* Neural bars */
+.nr{display:flex;align-items:center;gap:7px;font-family:'Share Tech Mono',monospace;
+  font-size:9px;color:rgba(0,229,255,.38);margin-bottom:5px;}
+.nl{width:50px;}
+.nk{flex:1;height:3px;background:rgba(0,229,255,.07);border-radius:2px;overflow:hidden;}
+.nf{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--c2),var(--c));
+  box-shadow:0 0 4px var(--c);animation:nbp 2.5s ease-in-out infinite;}
+@keyframes nbp{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* Metrics */
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.mi{background:rgba(0,0,0,.3);border:1px solid rgba(0,229,255,.08);
+  border-radius:7px;padding:9px;text-align:center;}
+.mv{font-family:'Share Tech Mono',monospace;font-size:17px;font-weight:700;
+  color:var(--c);text-shadow:0 0 10px var(--c);display:block;}
+.ml{font-size:7px;letter-spacing:2px;color:rgba(0,229,255,.28);
+  font-family:'Share Tech Mono',monospace;margin-top:3px;}
+
+/* Feed */
+.feed{display:flex;flex-direction:column;gap:4px;max-height:120px;overflow:hidden;}
+.fi{font-family:'Share Tech Mono',monospace;font-size:9px;color:rgba(0,229,255,.45);
+  padding:4px 7px;border-left:2px solid rgba(0,229,255,.2);
+  background:rgba(0,229,255,.02);border-radius:0 4px 4px 0;animation:fiin .3s ease;}
+@keyframes fiin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.fi.exec{color:var(--gold);border-color:var(--gold);}
+.fi.err{color:var(--rd);border-color:var(--rd);}
+.fi.ok{color:var(--g);border-color:var(--g);}
+
+/* Emotion grid */
+.ego{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.etl{background:rgba(0,0,0,.35);border:1px solid rgba(0,229,255,.1);
+  border-radius:8px;padding:8px 4px;text-align:center;cursor:pointer;
+  transition:all .2s;font-family:'Share Tech Mono',monospace;font-size:8px;
+  color:rgba(0,229,255,.38);}
+.etl:hover{background:rgba(0,229,255,.07);border-color:var(--c);color:var(--c);}
+.etl.on{background:rgba(0,229,255,.1);border-color:var(--c);color:var(--c);box-shadow:var(--glow-s);}
+.etl span{display:block;font-size:17px;margin-bottom:3px;}
+
+/* Info rows */
+.ir{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;
+  font-size:9px;padding:4px 0;border-bottom:1px solid rgba(0,229,255,.05);color:rgba(0,229,255,.38);}
+.ir:last-child{border-bottom:none;}
+.iv{color:rgba(0,229,255,.75);}
+.iv.on{color:var(--g);}
+.iv.hot{color:var(--gold);}
+
+/* Quick cmd list */
+.qcl{display:flex;flex-direction:column;gap:5px;}
+.qci{background:rgba(0,0,0,.3);border:1px solid rgba(0,229,255,.08);
+  border-radius:6px;padding:7px 10px;cursor:pointer;
+  font-family:'Share Tech Mono',monospace;font-size:9px;
+  color:rgba(0,229,255,.38);transition:all .18s;
+  display:flex;align-items:center;gap:8px;}
+.qci:hover{background:rgba(0,229,255,.06);border-color:var(--c);color:var(--c);transform:translateX(3px);}
+
+/* ══ CENTER STAGE ══ */
+.stage{display:flex;flex-direction:column;align-items:center;
+  padding:14px 16px 8px;position:relative;}
+.stage::before{content:'';position:absolute;bottom:0;left:5%;right:5%;height:180px;
+  background:radial-gradient(ellipse at 50% 100%,rgba(0,229,255,.06) 0%,transparent 70%);
+  pointer-events:none;}
+
+/* Halo */
+.halo{position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  width:500px;height:500px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(0,229,255,.07) 0%,rgba(0,229,255,.02) 40%,transparent 70%);
+  pointer-events:none;z-index:0;}
+
+/* Orbit rings */
+.owrap{position:absolute;top:130px;left:50%;width:0;height:0;z-index:1;pointer-events:none;}
+.oring{position:absolute;border-radius:50%;transform:translate(-50%,-50%);}
+.or1{width:430px;height:430px;
+  border:1px solid rgba(0,229,255,.1);
+  animation:orspin 13s linear infinite;}
+.or2{width:340px;height:340px;
+  border:1px solid rgba(0,255,213,.07);
+  animation:orspin 8s linear infinite reverse;}
+.or3{width:520px;height:520px;
+  border:1px solid rgba(224,64,251,.05);
+  animation:orspin 19s linear infinite;}
+.or1::after,.or2::after,.or3::after{
+  content:'';position:absolute;width:7px;height:7px;border-radius:50%;
+  top:50%;left:-3px;transform:translateY(-50%);}
+.or1::after{background:var(--c);box-shadow:0 0 10px var(--c),0 0 20px var(--c);}
+.or2::after{background:var(--teal);box-shadow:0 0 10px var(--teal);right:-3px;left:auto;}
+.or3::after{background:var(--mg);box-shadow:0 0 10px var(--mg);}
+@keyframes orspin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* ══════════════════════════════
+   ROBOT BODY
+══════════════════════════════ */
+.robot{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;
+  filter:drop-shadow(0 20px 50px rgba(0,229,255,.18));}
+
+/* ── ANTENNA ── */
+.ant{display:flex;flex-direction:column;align-items:center;margin-bottom:-1px;}
+.ant-orb{width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff,var(--c) 40%,var(--c2));
+  box-shadow:var(--glow-l);animation:aorb 1.7s ease-in-out infinite;
+  transition:background .4s,box-shadow .4s;}
+@keyframes aorb{0%,100%{transform:scale(1)}50%{transform:scale(1.5);opacity:.6}}
+.ant-pole{width:2px;height:44px;background:linear-gradient(to top,rgba(0,229,255,.55),rgba(0,229,255,.1));}
+
+/* ── HEAD (SVG-based, square with rounded corners) ── */
+.head-wrap{position:relative;}
+
+/* Ear panels */
+.ear{position:absolute;top:38px;width:18px;height:75px;
+  background:linear-gradient(to bottom,#0e1c34,#090f1e);
+  border:1px solid rgba(0,229,255,.15);}
+.ear.el{left:-19px;border-radius:6px 0 0 6px;border-right:none;}
+.ear.er{right:-19px;border-radius:0 6px 6px 0;border-left:none;}
+.ear-vents{position:absolute;left:50%;transform:translateX(-50%);
+  top:12px;display:flex;flex-direction:column;gap:5px;}
+.ear-vents span{display:block;width:4px;height:2px;
+  background:rgba(0,229,255,.25);border-radius:1px;}
+
+/* Main SVG head */
+#head-svg{
+  width:280px;height:270px;
+  overflow:visible;position:relative;z-index:2;
+  transition:filter .4s ease;
+}
+
+/* ── NECK ── */
+.neck{width:56px;height:20px;
+  background:linear-gradient(to bottom,#0e1c34,#060d1c);
+  border-left:1.5px solid rgba(0,229,255,.14);
+  border-right:1.5px solid rgba(0,229,255,.14);
+  border-bottom:1.5px solid rgba(0,229,255,.14);
+  border-radius:0 0 8px 8px;position:relative;overflow:hidden;}
+.neck::after{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent,transparent 8px,rgba(0,229,255,.05) 8px,rgba(0,229,255,.05) 9px);}
+
+/* ── TORSO ── */
+.torso-row{display:flex;align-items:flex-start;margin-top:-1px;}
+.shoulder{width:46px;height:28px;position:relative;
+  background:linear-gradient(to bottom,#0e1c34,#070f1e);}
+.shoulder.sl{border-radius:11px 0 0 5px;border:1.5px solid rgba(0,229,255,.15);border-right:none;border-bottom:none;}
+.shoulder.sr{border-radius:0 11px 5px 0;border:1.5px solid rgba(0,229,255,.15);border-left:none;border-bottom:none;}
+.shoulder::after{content:'';position:absolute;bottom:5px;left:50%;transform:translateX(-50%);
+  width:30px;height:3px;background:rgba(0,229,255,.08);border-radius:2px;border:1px solid rgba(0,229,255,.12);}
+.arm{width:28px;height:90px;
+  background:linear-gradient(to bottom,#091628,#050d1a);
+  border:1.5px solid rgba(0,229,255,.1);border-radius:5px;
+  position:relative;overflow:hidden;}
+.arm::after{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 13px,rgba(0,229,255,.03) 13px,rgba(0,229,255,.03) 14px);}
+.arm-glow{position:absolute;top:27px;left:50%;transform:translateX(-50%);
+  width:14px;height:14px;border-radius:50%;
+  background:rgba(0,229,255,.07);box-shadow:0 0 13px rgba(0,229,255,.28);}
+
+.chest{width:158px;height:120px;
+  background:linear-gradient(155deg,#0d2040 0%,#081628 55%,#050d1a 100%);
+  border:1.5px solid rgba(0,229,255,.18);border-radius:7px 7px 12px 12px;
+  position:relative;overflow:hidden;}
+.chest::before{content:'';position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(0,229,255,.025) 20px,rgba(0,229,255,.025) 21px),
+    repeating-linear-gradient(0deg,transparent,transparent 20px,rgba(0,229,255,.025) 20px,rgba(0,229,255,.025) 21px);}
+
+/* Arc reactor */
+.arc{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:46px;height:46px;}
+.ar1{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(0,229,255,.35);animation:arsp 3.5s linear infinite;}
+.ar2{position:absolute;inset:7px;border-radius:50%;border:1.5px solid rgba(0,229,255,.22);border-top-color:var(--c);animation:arsp 1.8s linear infinite reverse;}
+.ar3{position:absolute;inset:14px;border-radius:50%;border:1px solid rgba(0,229,255,.3);animation:arsp 1.1s linear infinite;}
+.arc-core{position:absolute;inset:17px;border-radius:50%;
+  background:radial-gradient(circle at 50%,#fff 0%,var(--c) 30%,rgba(0,100,120,.4) 70%,transparent 100%);
+  box-shadow:0 0 18px rgba(0,229,255,.9),0 0 40px rgba(0,229,255,.4);
+  animation:acp 2s ease-in-out infinite;
+  transition:background .5s,box-shadow .5s;}
+@keyframes arsp{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes acp{0%,100%{opacity:.7;transform:scale(.88)}50%{opacity:1;transform:scale(1.08)}}
+.chest-lines{position:absolute;bottom:12px;left:10px;right:10px;display:flex;flex-direction:column;gap:5px;}
+.cl{height:1.5px;background:linear-gradient(90deg,transparent,rgba(0,229,255,.13),transparent);border-radius:1px;}
+
+/* ══ STATE / NAME ══ */
+.identity{text-align:center;margin-top:8px;width:100%;}
+.emo-badge{font-family:'Share Tech Mono',monospace;font-size:11px;
+  letter-spacing:3px;margin-bottom:4px;min-height:18px;
+  transition:color .4s,text-shadow .4s;color:var(--c);}
+.state-lbl{font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:5px;color:rgba(0,229,255,.55);
+  min-height:16px;transition:color .3s;margin-bottom:6px;text-transform:uppercase;}
+.state-lbl.speaking{color:var(--g);text-shadow:0 0 16px var(--g);}
+.state-lbl.thinking{color:var(--gold);text-shadow:0 0 16px var(--gold);}
+.state-lbl.angry{color:var(--rd);text-shadow:0 0 16px var(--rd);}
+.state-lbl.happy{color:var(--g);text-shadow:0 0 16px var(--g);}
+.state-lbl.sad{color:#6ec6ff;text-shadow:0 0 16px #6ec6ff;}
+
+.rname{font-family:'Exo 2',sans-serif;font-weight:900;font-size:50px;
+  letter-spacing:17px;text-align:center;color:transparent;
+  background:linear-gradient(135deg,var(--c) 0%,#b3f0ff 50%,var(--c) 100%);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 0 18px rgba(0,229,255,.5));line-height:1;}
+.rsub{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:4px;
+  color:rgba(0,229,255,.25);text-align:center;margin-top:4px;}
+
+/* Voice vis */
+.vvis{width:100%;height:52px;display:flex;align-items:flex-end;
+  justify-content:center;gap:2.5px;padding:3px 14px;margin-top:5px;}
+.vb{width:4px;border-radius:2px 2px 0 0;min-height:3px;
+  transition:height .07s ease,background .2s;background:var(--c);opacity:.35;}
+
+/* Speech panels */
+.spp{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;margin-top:6px;}
+.sc{background:rgba(0,229,255,.02);border:1px solid rgba(0,229,255,.1);border-radius:8px;padding:10px 12px;}
+.sc.r{background:rgba(0,255,213,.02);border-color:rgba(0,255,213,.1);}
+.scl{font-family:'Rajdhani',sans-serif;font-size:8px;font-weight:700;letter-spacing:3px;
+  color:rgba(0,229,255,.28);margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.sc.r .scl{color:rgba(0,255,213,.28);}
+.scl::before{content:'';width:11px;height:1px;background:currentColor;}
+.sct{font-family:'Share Tech Mono',monospace;font-size:11px;line-height:1.6;
+  color:rgba(0,229,255,.7);word-break:break-word;min-height:17px;}
+.sc.r .sct{color:rgba(0,255,213,.8);}
+
+/* ══ CONTROLS ══ */
+.controls{grid-column:1/-1;display:flex;flex-direction:column;gap:9px;align-items:center;
+  padding:12px 14px 16px;border-top:1px solid rgba(0,229,255,.06);
+  background:rgba(2,8,16,.8);backdrop-filter:blur(8px);}
+.inrow{display:flex;gap:7px;width:100%;max-width:700px;}
+.ainp{flex:1;background:rgba(0,229,255,.025);border:1px solid rgba(0,229,255,.15);
+  color:var(--c);font-family:'Share Tech Mono',monospace;font-size:12px;
+  padding:11px 15px;border-radius:7px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.ainp::placeholder{color:rgba(0,229,255,.18);}
+.ainp:focus{border-color:var(--c);box-shadow:0 0 14px rgba(0,229,255,.1);}
+.btn{background:transparent;border:1px solid rgba(0,229,255,.2);
+  color:rgba(0,229,255,.5);font-family:'Rajdhani',sans-serif;font-size:10px;
+  font-weight:700;letter-spacing:2px;padding:10px 15px;border-radius:6px;
+  cursor:pointer;transition:all .2s;white-space:nowrap;}
+.btn:hover{border-color:var(--c);color:var(--c);box-shadow:var(--glow-s);}
+.btn.active{background:rgba(0,229,255,.09);border-color:var(--c);color:var(--c);box-shadow:var(--glow-m);}
+.btn.mic{font-size:12px;padding:11px 22px;}
+.btn.stop{border-color:rgba(255,23,68,.25);color:rgba(255,23,68,.45);}
+.btn.stop:hover{border-color:var(--rd);color:var(--rd);box-shadow:0 0 12px rgba(255,23,68,.18);}
+.arow{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:center;}
+.qrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%;max-width:700px;}
+.qb{background:rgba(0,0,0,.4);border:1px solid rgba(0,229,255,.09);
+  color:rgba(0,229,255,.38);font-family:'Share Tech Mono',monospace;
+  font-size:10px;padding:6px 12px;border-radius:4px;cursor:pointer;transition:all .17s;}
+.qb:hover{background:rgba(0,229,255,.06);border-color:var(--c);color:var(--c);}
+.errmsg{font-family:'Share Tech Mono',monospace;font-size:10px;
+  color:var(--rd);text-align:center;min-height:13px;letter-spacing:1px;}
+.botbar{display:flex;justify-content:space-between;width:100%;max-width:700px;
+  font-family:'Share Tech Mono',monospace;font-size:8px;
+  color:rgba(0,229,255,.17);letter-spacing:1px;padding-top:7px;
+  border-top:1px solid rgba(0,229,255,.05);}
+
+/* Responsive */
+@media(max-width:1020px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto;}
+  .topbar,.controls{grid-column:1;}
+  .lp,.rp{display:none;}
+}
+
+/* ════════════════════════════════════
+   EMOTION COLOR VARIABLES (JS sets these)
+   ════════════════════════════════════ */
+</style>
+</head>
+<body>
+<canvas id="bgcanvas"></canvas>
+
+<div class="app">
+
+<!-- ══ TOPBAR ══ -->
+<div class="topbar">
+  <div class="tlogo">MOIZ // NEURAL COMMAND SYSTEM v4.0</div>
+  <div class="tright">
+    <div class="tpill"><span class="pdot"></span><span id="api-st">API: CHECKING</span></div>
+    <div class="tpill" id="os-p">OS: --</div>
+    <div class="tpill" id="clk-p">--:--:--</div>
+  </div>
+</div>
+
+<!-- ══ LEFT PANEL ══ -->
+<div class="lp">
+  <div class="card">
+    <div class="ct">NEURAL ACTIVITY</div>
+    <div class="nr"><span class="nl">LOGIC</span><div class="nk"><div class="nf" style="width:87%"></div></div><span>87%</span></div>
+    <div class="nr"><span class="nl">SPEECH</span><div class="nk"><div class="nf" style="width:72%;animation-delay:.4s"></div></div><span>72%</span></div>
+    <div class="nr"><span class="nl">VISION</span><div class="nk"><div class="nf" style="width:94%;animation-delay:.7s"></div></div><span>94%</span></div>
+    <div class="nr"><span class="nl">MEMORY</span><div class="nk"><div class="nf" style="width:61%;animation-delay:1s"></div></div><span>61%</span></div>
+    <div class="nr"><span class="nl">EMOTE</span><div class="nk"><div class="nf" style="width:99%;background:linear-gradient(90deg,var(--mg),var(--c));animation-delay:.2s"></div></div><span>99%</span></div>
+    <div class="nr"><span class="nl">LANG</span><div class="nk"><div class="nf" style="width:96%;background:linear-gradient(90deg,var(--teal),var(--c));animation-delay:.6s"></div></div><span>96%</span></div>
+  </div>
+  <div class="card">
+    <div class="ct">SYSTEM METRICS</div>
+    <div class="mg">
+      <div class="mi"><span class="mv" id="m-lat">--</span><div class="ml">LATENCY</div></div>
+      <div class="mi"><span class="mv" id="m-msg">0</span><div class="ml">MESSAGES</div></div>
+      <div class="mi"><span class="mv" id="m-up">00:00</span><div class="ml">UPTIME</div></div>
+      <div class="mi"><span class="mv" style="color:var(--g);text-shadow:0 0 10px var(--g)">ON</span><div class="ml">STATUS</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">ACTIVITY LOG</div>
+    <div class="feed" id="feed">
+      <div class="fi ok">[ BOOT: SYSTEMS ONLINE ]</div>
+      <div class="fi">[ GROQ FREE API READY ]</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">SYSTEM INFO</div>
+    <div class="ir"><span>MODEL</span><span class="iv">llama-3.1-8b</span></div>
+    <div class="ir"><span>API</span><span class="iv on">GROQ FREE</span></div>
+    <div class="ir"><span>LANG</span><span class="iv">UR/EN/HI</span></div>
+    <div class="ir"><span>CTRL</span><span class="iv hot">FULL SYSTEM</span></div>
+    <div class="ir"><span>VOICE</span><span class="iv on">ACTIVE</span></div>
+    <div class="ir"><span>VER</span><span class="iv">4.0.0</span></div>
+  </div>
+</div>
+
+<!-- ══ CENTER ══ -->
+<div class="stage">
+  <div class="halo"></div>
+  <div class="owrap">
+    <div class="oring or1"></div>
+    <div class="oring or2"></div>
+    <div class="oring or3"></div>
+  </div>
+
+  <div class="robot" id="robot">
+
+    <!-- Antenna -->
+    <div class="ant">
+      <div class="ant-orb" id="ant-orb"></div>
+      <div class="ant-pole"></div>
+    </div>
+
+    <!-- HEAD WITH SVG FACE -->
+    <div class="head-wrap">
+      <div class="ear el"><div class="ear-vents"><span></span><span></span><span></span><span></span></div></div>
+      <div class="ear er"><div class="ear-vents"><span></span><span></span><span></span><span></span></div></div>
+
+      <!-- ════════════════════════
+           SVG HEAD — Square style with emotions
+           ════════════════════════ -->
+      <svg id="head-svg" viewBox="0 0 280 270" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Head fill -->
+          <linearGradient id="hfill" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%"  stop-color="#0d1e3c"/>
+            <stop offset="50%" stop-color="#081525"/>
+            <stop offset="100%" stop-color="#050d1a"/>
+          </linearGradient>
+          <!-- Sheen -->
+          <linearGradient id="hsheen" x1="0%" y1="0%" x2="60%" y2="100%">
+            <stop offset="0%"  stop-color="rgba(255,255,255,0.05)"/>
+            <stop offset="50%" stop-color="rgba(255,255,255,0)"/>
+            <stop offset="100%" stop-color="rgba(0,229,255,0.02)"/>
+          </linearGradient>
+
+          <!-- Eye iris -->
+          <radialGradient id="irl" cx="38%" cy="32%" r="65%">
+            <stop offset="0%"   stop-color="#b0f4ff"/>
+            <stop offset="18%"  stop-color="#00e5ff"/>
+            <stop offset="50%"  stop-color="#0070a0"/>
+            <stop offset="75%"  stop-color="#002540"/>
+            <stop offset="100%" stop-color="#000e18"/>
+          </radialGradient>
+          <radialGradient id="irr" cx="38%" cy="32%" r="65%">
+            <stop offset="0%"   stop-color="#b0f4ff"/>
+            <stop offset="18%"  stop-color="#00e5ff"/>
+            <stop offset="50%"  stop-color="#0070a0"/>
+            <stop offset="75%"  stop-color="#002540"/>
+            <stop offset="100%" stop-color="#000e18"/>
+          </radialGradient>
+
+          <!-- Filters -->
+          <filter id="eyeglow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="softglow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="2.5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <filter id="headglow" x="-8%" y="-8%" width="116%" height="116%">
+            <feGaussianBlur stdDeviation="5" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+
+          <!-- Eye clip — large oval/round socket -->
+          <clipPath id="ecl"><ellipse cx="88" cy="128" rx="38" ry="32"/></clipPath>
+          <clipPath id="ecr"><ellipse cx="192" cy="128" rx="38" ry="32"/></clipPath>
+        </defs>
+
+        <!-- OUTER GLOW RING (square-ish) -->
+        <rect x="10" y="10" width="260" height="250" rx="26" ry="26"
+          fill="none" stroke="rgba(0,229,255,0.04)" stroke-width="14" filter="url(#headglow)"/>
+
+        <!-- MAIN HEAD SHAPE — square with rounded corners -->
+        <rect id="headbox" x="18" y="16" width="244" height="238" rx="24" ry="24"
+          fill="url(#hfill)" stroke="rgba(0,229,255,0.22)" stroke-width="1.5"/>
+        <!-- Sheen -->
+        <rect x="18" y="16" width="244" height="238" rx="24" ry="24" fill="url(#hsheen)"/>
+
+        <!-- CIRCUIT GRID (subtle) -->
+        <rect x="18" y="16" width="244" height="238" rx="24" ry="24"
+          fill="none"
+          style="background:none"
+          stroke="none"/>
+        <!-- Horizontal panel line -->
+        <line x1="30" y1="155" x2="250" y2="155" stroke="rgba(0,229,255,0.05)" stroke-width="1"/>
+        <!-- Vertical center -->
+        <line x1="140" y1="160" x2="140" y2="248" stroke="rgba(0,229,255,0.04)" stroke-width="1"/>
+
+        <!-- BRACKET CORNERS -->
+        <path d="M28 50 L28 28 L50 28" fill="none" stroke="rgba(0,229,255,0.6)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M252 50 L252 28 L230 28" fill="none" stroke="rgba(0,229,255,0.6)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M28 204 L28 226 L50 226" fill="none" stroke="rgba(0,229,255,0.6)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M252 204 L252 226 L230 226" fill="none" stroke="rgba(0,229,255,0.6)" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- FOREHEAD STATUS DOTS -->
+        <circle id="fd1" cx="115" cy="42" r="4.5" fill="#00e676">
+          <animate attributeName="opacity" values="1;0.1;1" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <circle id="fd2" cx="128" cy="37" r="4.5" fill="#00e5ff">
+          <animate attributeName="opacity" values="1;0.1;1" dur="3.1s" begin="0.4s" repeatCount="indefinite"/>
+        </circle>
+        <circle id="fd3" cx="140" cy="35" r="4.5" fill="#ffd600">
+          <animate attributeName="opacity" values="1;0.1;1" dur="2.5s" begin="0.9s" repeatCount="indefinite"/>
+        </circle>
+        <circle id="fd4" cx="152" cy="37" r="4.5" fill="#e040fb">
+          <animate attributeName="opacity" values="1;0.1;1" dur="1.8s" begin="1.3s" repeatCount="indefinite"/>
+        </circle>
+        <circle id="fd5" cx="165" cy="42" r="4.5" fill="#ff6d00">
+          <animate attributeName="opacity" values="1;0.1;1" dur="3.8s" begin="0.2s" repeatCount="indefinite"/>
+        </circle>
+
+        <!-- ════ EYEBROWS — EMOTION DRIVEN ════ -->
+        <path id="brow-l" d="M 54 100 Q 72 90 95 94 Q 104 96 112 100"
+          fill="none" stroke="rgba(0,229,255,0.75)" stroke-width="4"
+          stroke-linecap="round" style="transition:d .5s ease,stroke .4s"/>
+        <path id="brow-r" d="M 168 100 Q 176 96 185 94 Q 208 90 226 100"
+          fill="none" stroke="rgba(0,229,255,0.75)" stroke-width="4"
+          stroke-linecap="round" style="transition:d .5s ease,stroke .4s"/>
+
+        <!-- EYE SOCKET BACKGROUNDS (dark holes) -->
+        <ellipse cx="88" cy="128" rx="42" ry="35"
+          fill="rgba(0,0,0,0.8)" stroke="rgba(0,229,255,0.13)" stroke-width="1.5"/>
+        <ellipse cx="192" cy="128" rx="42" ry="35"
+          fill="rgba(0,0,0,0.8)" stroke="rgba(0,229,255,0.13)" stroke-width="1.5"/>
+
+        <!-- ════ LEFT EYE ════ -->
+        <g id="eye-l" clip-path="url(#ecl)">
+          <ellipse cx="88" cy="128" rx="38" ry="32" fill="#030d18"/>
+          <!-- Iris — large glowing -->
+          <ellipse id="iris-l" cx="88" cy="128" rx="26" ry="24" fill="url(#irl)" filter="url(#eyeglow)"/>
+          <!-- Iris rings -->
+          <ellipse cx="88" cy="128" rx="21" ry="19" fill="none" stroke="rgba(0,229,255,0.38)" stroke-width="1.5"/>
+          <ellipse cx="88" cy="128" rx="14" ry="12" fill="none" stroke="rgba(0,229,255,0.22)" stroke-width="1"/>
+          <!-- Pupil -->
+          <ellipse id="pupil-l" cx="88" cy="128" rx="9" ry="9" fill="#001018"/>
+          <!-- Pupil reflections (lifelike) -->
+          <circle cx="83" cy="122" r="3.5" fill="rgba(255,255,255,0.55)"/>
+          <circle cx="91" cy="120" r="1.8" fill="rgba(255,255,255,0.3)"/>
+          <!-- Scan line -->
+          <rect x="50" y="112" width="76" height="3" fill="rgba(255,255,255,0.3)" opacity="0.6">
+            <animate attributeName="y" from="112" to="152" dur="2.2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.6;0.3;0" dur="2.2s" repeatCount="indefinite"/>
+          </rect>
+        </g>
+
+        <!-- ════ RIGHT EYE ════ -->
+        <g id="eye-r" clip-path="url(#ecr)">
+          <ellipse cx="192" cy="128" rx="38" ry="32" fill="#030d18"/>
+          <ellipse id="iris-r" cx="192" cy="128" rx="26" ry="24" fill="url(#irr)" filter="url(#eyeglow)"/>
+          <ellipse cx="192" cy="128" rx="21" ry="19" fill="none" stroke="rgba(0,229,255,0.38)" stroke-width="1.5"/>
+          <ellipse cx="192" cy="128" rx="14" ry="12" fill="none" stroke="rgba(0,229,255,0.22)" stroke-width="1"/>
+          <ellipse id="pupil-r" cx="192" cy="128" rx="9" ry="9" fill="#001018"/>
+          <circle cx="187" cy="122" r="3.5" fill="rgba(255,255,255,0.55)"/>
+          <circle cx="195" cy="120" r="1.8" fill="rgba(255,255,255,0.3)"/>
+          <rect x="154" y="112" width="76" height="3" fill="rgba(255,255,255,0.3)" opacity="0.6">
+            <animate attributeName="y" from="112" to="152" dur="2.2s" begin="0.35s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.6;0.3;0" dur="2.2s" begin="0.35s" repeatCount="indefinite"/>
+          </rect>
+        </g>
+
+        <!-- ════ EYELIDS — close for blink ════ -->
+        <ellipse id="ulid-l" cx="88" cy="96"  rx="42" ry="3.5" fill="#0d1e38"/>
+        <ellipse id="llid-l" cx="88" cy="162" rx="42" ry="3.5" fill="#0a1a2e"/>
+        <ellipse id="ulid-r" cx="192" cy="96"  rx="42" ry="3.5" fill="#0d1e38"/>
+        <ellipse id="llid-r" cx="192" cy="162" rx="42" ry="3.5" fill="#0a1a2e"/>
+        <!-- Upper lash lines -->
+        <path id="lash-l" d="M 47 96 Q 88 92 129 96" fill="none" stroke="rgba(0,229,255,0.45)" stroke-width="1.8" stroke-linecap="round"/>
+        <path id="lash-r" d="M 151 96 Q 192 92 233 96" fill="none" stroke="rgba(0,229,255,0.45)" stroke-width="1.8" stroke-linecap="round"/>
+
+        <!-- NOSE (simple android style) -->
+        <line x1="140" y1="158" x2="140" y2="178" stroke="rgba(0,229,255,0.12)" stroke-width="2"/>
+        <ellipse cx="132" cy="181" rx="6" ry="4" fill="rgba(0,0,0,0.6)" stroke="rgba(0,229,255,0.12)" stroke-width="0.8"/>
+        <ellipse cx="148" cy="181" rx="6" ry="4" fill="rgba(0,0,0,0.6)" stroke="rgba(0,229,255,0.12)" stroke-width="0.8"/>
+
+        <!-- ════ MOUTH ════ -->
+        <!-- Upper lip -->
+        <path id="ulip"
+          d="M 100 200 C 108 196 116 194 122 196 C 128 198 133 197 140 195 C 147 197 152 198 158 196 C 164 194 172 196 180 200"
+          fill="none" stroke="rgba(0,229,255,0.55)" stroke-width="2.5" stroke-linecap="round"
+          style="transition:d .12s ease"/>
+        <!-- Lower lip -->
+        <path id="llip"
+          d="M 100 200 C 113 212 127 218 140 219 C 153 218 167 212 180 200"
+          fill="rgba(0,229,255,0.06)" stroke="rgba(0,229,255,0.44)" stroke-width="2.5" stroke-linecap="round"
+          style="transition:d .12s ease"/>
+        <!-- Center crease (closed mouth line) -->
+        <line id="mcrease" x1="100" y1="200" x2="180" y2="200"
+          stroke="rgba(0,229,255,0.25)" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Mouth interior (dark gap when open) -->
+        <path id="mint" d="M 104 200 Q 140 200 176 200 Q 176 202 140 203 Q 104 202 104 200 Z"
+          fill="#000d16" opacity="0"/>
+        <!-- Teeth layer -->
+        <path id="mteeth" d="M 108 201 Q 140 204 172 201 Q 172 208 140 210 Q 108 208 108 201 Z"
+          fill="rgba(180,220,255,0.18)" opacity="0"/>
+
+        <!-- Cheek subtle highlight -->
+        <ellipse cx="58" cy="158" rx="22" ry="12" fill="rgba(0,229,255,0.04)" transform="rotate(-10,58,158)"/>
+        <ellipse cx="222" cy="158" rx="22" ry="12" fill="rgba(0,229,255,0.04)" transform="rotate(10,222,158)"/>
+
+        <!-- Side vent slots (android panel) -->
+        <rect x="20" y="170" width="14" height="3" rx="1.5" fill="rgba(0,229,255,0.18)"/>
+        <rect x="20" y="177" width="10" height="3" rx="1.5" fill="rgba(0,229,255,0.12)"/>
+        <rect x="20" y="184" width="12" height="3" rx="1.5" fill="rgba(0,229,255,0.15)"/>
+        <rect x="246" y="170" width="14" height="3" rx="1.5" fill="rgba(0,229,255,0.18)"/>
+        <rect x="250" y="177" width="10" height="3" rx="1.5" fill="rgba(0,229,255,0.12)"/>
+        <rect x="248" y="184" width="12" height="3" rx="1.5" fill="rgba(0,229,255,0.15)"/>
+      </svg>
+    </div><!-- /head-wrap -->
+
+    <!-- NECK -->
+    <div class="neck"></div>
+
+    <!-- TORSO + ARMS -->
+    <div class="torso-row">
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="shoulder sl"></div>
+        <div class="arm"><div class="arm-glow"></div></div>
+      </div>
+      <div class="chest">
+        <div class="arc">
+          <div class="ar1"></div><div class="ar2"></div><div class="ar3"></div>
+          <div class="arc-core" id="arc-core"></div>
+        </div>
+        <div class="chest-lines">
+          <div class="cl"></div>
+          <div class="cl" style="width:65%;margin:0 auto"></div>
+          <div class="cl"></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="shoulder sr"></div>
+        <div class="arm"><div class="arm-glow"></div></div>
+      </div>
+    </div>
+
+  </div><!-- /robot -->
+
+  <!-- IDENTITY -->
+  <div class="identity">
+    <div class="emo-badge" id="emo-badge">😐 &nbsp;NEUTRAL</div>
+    <div class="state-lbl" id="state-lbl">READY — MIC YA TYPE KARO</div>
+    <div class="rname">MOIZ</div>
+    <div class="rsub">ADVANCED NEURAL DESKTOP ASSISTANT // GROQ FREE API</div>
+  </div>
+
+  <div class="vvis" id="vvis"></div>
+
+  <div class="spp">
+    <div class="sc"><div class="scl">VOICE INPUT</div><div class="sct" id="trans-t">Signal ka intezaar hai...</div></div>
+    <div class="sc r"><div class="scl">MOIZ RESPONSE</div><div class="sct" id="resp-t">Tayyar hoon. Mic ya text use karein!</div></div>
+  </div>
+
+</div><!-- /stage -->
+
+<!-- ══ RIGHT PANEL ══ -->
+<div class="rp">
+  <div class="card">
+    <div class="ct">EMOTIONS</div>
+    <div class="ego">
+      <div class="etl on" id="et-neutral"   onclick="setEmo('neutral')">   <span>😐</span>Neutral</div>
+      <div class="etl"    id="et-happy"     onclick="setEmo('happy')">     <span>😊</span>Happy</div>
+      <div class="etl"    id="et-angry"     onclick="setEmo('angry')">     <span>😠</span>Angry</div>
+      <div class="etl"    id="et-sad"       onclick="setEmo('sad')">       <span>😢</span>Sad</div>
+      <div class="etl"    id="et-surprised" onclick="setEmo('surprised')"> <span>😲</span>Surprised</div>
+      <div class="etl"    id="et-thinking"  onclick="setEmo('thinking')">  <span>🤔</span>Thinking</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">LAST ACTION</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:rgba(255,214,0,.55);line-height:1.7" id="last-act">[ NONE ]</div>
+  </div>
+  <div class="card">
+    <div class="ct">QUICK COMMANDS</div>
+    <div class="qcl">
+      <div class="qci" onclick="q('YouTube kholo')">▶ &nbsp;YouTube kholo</div>
+      <div class="qci" onclick="q('Google kholo')">🔍 &nbsp;Google kholo</div>
+      <div class="qci" onclick="q('LinkedIn kholo')">💼 &nbsp;LinkedIn kholo</div>
+      <div class="qci" onclick="q('Facebook kholo')">📘 &nbsp;Facebook kholo</div>
+      <div class="qci" onclick="q('Screenshot lo')">📸 &nbsp;Screenshot lo</div>
+      <div class="qci" onclick="q('Volume badhao')">🔊 &nbsp;Volume badhao</div>
+      <div class="qci" onclick="q('Tum kaun ho?')">🤖 &nbsp;Kaun ho tum?</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONTROLS ══ -->
+<div class="controls">
+  <div class="inrow">
+    <input type="text" class="ainp" id="txt-in" placeholder="Urdu · English · Hindi mein type karo ya mic use karo..."/>
+    <button class="btn" onclick="sendTxt()">SEND</button>
+  </div>
+  <div class="arow">
+    <button class="btn mic" id="mic-btn" onclick="toggleMic()">🎤 &nbsp;MIC ON</button>
+    <button class="btn stop" onclick="stopAll()">⏹ &nbsp;STOP</button>
+    <button class="btn" onclick="clearAll()">🗑 &nbsp;CLEAR</button>
+  </div>
+  <div class="qrow">
+    <button class="qb" onclick="q('YouTube kholo')">▶ YouTube</button>
+    <button class="qb" onclick="q('Google kholo')">🔍 Google</button>
+    <button class="qb" onclick="q('LinkedIn kholo')">💼 LinkedIn</button>
+    <button class="qb" onclick="q('Facebook kholo')">📘 Facebook</button>
+    <button class="qb" onclick="q('Screenshot lo')">📸 Screenshot</button>
+    <button class="qb" onclick="q('Volume badhao')">🔊 Vol+</button>
+    <button class="qb" onclick="q('Volume ghataao')">🔉 Vol−</button>
+    <button class="qb" onclick="q('Tum kaun ho?')">🤖 Kaun?</button>
+  </div>
+  <div class="errmsg" id="errmsg"></div>
+  <div class="botbar">
+    <span>MOIZ NEURAL ANDROID // GROQ FREE API</span>
+    <span id="bot-t">--:--:--</span>
+    <span>llama-3.1-8b-instant // EMOTIONS ACTIVE</span>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+/* ════════════════════════════════════════════════
+   MOIZ FINAL — Square Robot + Full Emotion Engine
+   ════════════════════════════════════════════════ */
+const API='http://localhost:5000/api';
+
+// SVG elements
+const browL  =document.getElementById('brow-l');
+const browR  =document.getElementById('brow-r');
+const ulidL  =document.getElementById('ulid-l');
+const ulidR  =document.getElementById('ulid-r');
+const llidL  =document.getElementById('llid-l');
+const llidR  =document.getElementById('llid-r');
+const lashL  =document.getElementById('lash-l');
+const lashR  =document.getElementById('lash-r');
+const irisL  =document.getElementById('iris-l');
+const irisR  =document.getElementById('iris-r');
+const pupilL =document.getElementById('pupil-l');
+const pupilR =document.getElementById('pupil-r');
+const ulip   =document.getElementById('ulip');
+const llip   =document.getElementById('llip');
+const mcrease=document.getElementById('mcrease');
+const mint_  =document.getElementById('mint');
+const mteeth =document.getElementById('mteeth');
+const arcCore=document.getElementById('arc-core');
+const antOrb =document.getElementById('ant-orb');
+const headSvg=document.getElementById('head-svg');
+
+// DOM
+const stateEl=document.getElementById('state-lbl');
+const transEl=document.getElementById('trans-t');
+const respEl =document.getElementById('resp-t');
+const micBtn =document.getElementById('mic-btn');
+const errEl  =document.getElementById('errmsg');
+const feedEl =document.getElementById('feed');
+const lastAct=document.getElementById('last-act');
+const emoBdg =document.getElementById('emo-badge');
+const vvisEl =document.getElementById('vvis');
+
+let listening=false,speaking=false,thinking=false;
+let recognition=null,mouthTimer=null;
+let msgCount=0,startTime=Date.now(),vBars=[];
+let curEmo='neutral';
+const synth=window.speechSynthesis;
+
+/* ── INIT ── */
+async function init(){
+  buildBars(); startCanvas(); scheduleBlink(); trackMouse(); clockTick();
+  setInterval(clockTick,1000);
+  await checkStatus();
+  setEmo('neutral');
+  setState('READY — MIC YA TYPE KARO','');
+  setTimeout(()=>{
+    const w='Assalam o Alaikum! Main Moiz hoon, aapka advanced AI desktop assistant. Mujhe bohat khushi ho rahi hai aapse milke! Main Urdu, English aur Hindi mein baat kar sakta hoon. YouTube, Google, LinkedIn — sab kuch khol sakta hoon. Batao, kya madad chahiye?';
+    respEl.textContent=w; speak(w); setEmo('happy');
+    feedLog('[ MOIZ: SYSTEMS ONLINE ]','ok');
+  },600);
+}
+
+async function checkStatus(){
+  try{
+    const r=await fetch(`${API}/status`);
+    const d=await r.json();
+    document.getElementById('api-st').textContent=d.api_configured?'GROQ: READY ✓':'KEY MISSING ✗';
+    document.getElementById('os-p').textContent='OS: '+(d.platform||'--').toUpperCase();
+    if(!d.api_configured)showErr('⚠ .env mein GROQ_API_KEY daalo! groq.com se FREE lein');
+  }catch(e){
+    showErr('✗ Backend offline — terminal mein: python main.py');
+    document.getElementById('api-st').textContent='OFFLINE';
+  }
+}
+
+function clockTick(){
+  const t=new Date().toTimeString().slice(0,8);
+  document.getElementById('clk-p').textContent=t;
+  document.getElementById('bot-t').textContent=t;
+  const s=Math.floor((Date.now()-startTime)/1000),m=Math.floor(s/60),ss=s%60;
+  document.getElementById('m-up').textContent=`${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+}
+
+/* ── VOICE BARS ── */
+function buildBars(){
+  for(let i=0;i<48;i++){
+    const b=document.createElement('div');b.className='vb';vvisEl.appendChild(b);vBars.push(b);
+  }
+  animBars();
+}
+function animBars(){
+  const t=Date.now();
+  vBars.forEach((b,i)=>{
+    const s=Math.abs(Math.sin(t/155+i*.44));
+    let h,op,col;
+    if(listening&&!thinking){h=4+s*34+Math.random()*10;op=.88;col='var(--c)';}
+    else if(speaking)       {h=5+Math.abs(Math.sin(t/90+i*.33))*42+Math.random()*14;op=.85;col='#00ff99';}
+    else if(thinking)       {h=3+s*13;op=.5;col='var(--gold)';}
+    else                    {h=3;op=.14;col='var(--c)';}
+    b.style.height=h+'px';b.style.opacity=op;
+    b.style.background=col;b.style.boxShadow=`0 0 5px ${col}`;
+  });
+  requestAnimationFrame(animBars);
+}
+
+/* ════════════════════════
+   EMOTION ENGINE
+   ════════════════════════ */
+const EMOS={
+  neutral:{
+    browL:'M 54 100 Q 72 90 95 94 Q 104 96 112 100',
+    browR:'M 168 100 Q 176 96 185 94 Q 208 90 226 100',
+    bCol:'rgba(0,229,255,0.75)',
+    ulip:'M 100 200 C 108 196 116 194 122 196 C 128 198 133 197 140 195 C 147 197 152 198 158 196 C 164 194 172 196 180 200',
+    llip:'M 100 200 C 113 212 127 218 140 219 C 153 218 167 212 180 200',
+    iS:1, pS:9,
+    arcBg:'radial-gradient(circle at 50%,#fff 0%,#00e5ff 30%,rgba(0,100,120,.4) 70%,transparent 100%)',
+    arcSh:'0 0 18px rgba(0,229,255,.9),0 0 40px rgba(0,229,255,.4)',
+    antCol:'#00e5ff',
+    badge:'😐 &nbsp;NEUTRAL', bColor:'var(--c)',
+    hFilter:'none', sCls:'',
+  },
+  happy:{
+    browL:'M 54 94 Q 72 82 95 86 Q 104 88 112 94',
+    browR:'M 168 94 Q 176 88 185 86 Q 208 82 226 94',
+    bCol:'rgba(0,230,118,0.85)',
+    ulip:'M 100 196 C 108 188 116 184 124 188 C 131 192 135 190 140 188 C 145 190 149 192 156 188 C 164 184 172 188 180 196',
+    llip:'M 100 196 C 113 215 127 224 140 225 C 153 224 167 215 180 196',
+    iS:1.1, pS:8.5,
+    arcBg:'radial-gradient(circle at 50%,#aaffcc 0%,#00e676 30%,rgba(0,80,40,.4) 70%,transparent 100%)',
+    arcSh:'0 0 18px rgba(0,230,118,.9),0 0 40px rgba(0,230,118,.4)',
+    antCol:'#00e676',
+    badge:'😊 &nbsp;HAPPY', bColor:'var(--g)',
+    hFilter:'drop-shadow(0 0 14px rgba(0,230,118,0.2))', sCls:'happy',
+  },
+  angry:{
+    browL:'M 54 100 Q 72 110 95 114 Q 104 112 112 108',
+    browR:'M 168 108 Q 176 112 185 114 Q 208 110 226 100',
+    bCol:'rgba(255,23,68,0.9)',
+    ulip:'M 102 204 C 110 201 120 200 130 202 C 135 203 140 202 145 203 C 150 200 160 201 178 204',
+    llip:'M 102 204 C 114 212 128 216 140 216 C 152 216 166 212 178 204',
+    iS:0.9, pS:10,
+    arcBg:'radial-gradient(circle at 50%,#ff8080 0%,#ff1744 30%,rgba(80,0,0,.4) 70%,transparent 100%)',
+    arcSh:'0 0 18px rgba(255,23,68,.9),0 0 40px rgba(255,23,68,.4)',
+    antCol:'#ff1744',
+    badge:'😠 &nbsp;ANGRY', bColor:'var(--rd)',
+    hFilter:'drop-shadow(0 0 14px rgba(255,23,68,0.2))', sCls:'angry',
+  },
+  sad:{
+    browL:'M 54 98 Q 72 96 95 104 Q 104 108 112 106',
+    browR:'M 168 106 Q 176 108 185 104 Q 208 96 226 98',
+    bCol:'rgba(110,198,255,0.75)',
+    ulip:'M 102 203 C 110 200 120 200 130 202 C 135 203 140 202 145 203 C 150 200 160 200 178 203',
+    llip:'M 102 203 C 114 209 128 212 140 212 C 152 212 166 209 178 203',
+    iS:0.93, pS:9.5,
+    arcBg:'radial-gradient(circle at 50%,#a0d8ff 0%,#6ec6ff 30%,rgba(0,40,80,.4) 70%,transparent 100%)',
+    arcSh:'0 0 18px rgba(110,198,255,.8),0 0 40px rgba(110,198,255,.3)',
+    antCol:'#6ec6ff',
+    badge:'😢 &nbsp;SAD', bColor:'#6ec6ff',
+    hFilter:'drop-shadow(0 0 12px rgba(110,198,255,0.15))', sCls:'sad',
+  },
+  surprised:{
+    browL:'M 54 88 Q 72 76 96 80 Q 104 82 112 88',
+    browR:'M 168 88 Q 176 82 184 80 Q 208 76 226 88',
+    bCol:'rgba(255,170,0,0.9)',
+    ulip:'M 96 198 C 110 190 126 186 140 184 C 154 186 170 190 184 198',
+    llip:'M 96 198 C 112 220 127 230 140 232 C 153 230 168 220 184 198',
+    iS:1.2, pS:7.5,
+    arcBg:'radial-gradient(circle at 50%,#ffe080 0%,#ffd600 30%,rgba(80,50,0,.4) 70%,transparent 100%)',
+    arcSh:'0 0 18px rgba(255,214,0,.9),0 0 40px rgba(255,214,0,.4)',
+    antCol:'#ffd600',
+    badge:'😲 &nbsp;SURPRISED', bColor:'var(--gold)',
+    hFilter:'drop-shadow(0 0 14px rgba(255,214,0,0.2))', sCls:'',
+  },
+  thinking:{
+    browL:'M 54 98 Q 72 90 95 93 Q 104 95 112 98',
+    browR:'M 168 96 Q 176 92 185 90 Q 208 89 226 100',
+    bCol:'rgba(176,96,255,0.82)',
+    ulip:'M 102 201 C 110 198 120 197 130 199 C 135 200 140 199 145 200 C 150 197 160 198 178 200',
+    llip:'M 102 201 C 114 210 128 214 140 215 C 152 214 166 210 178 201',
+    iS:1, pS:9,
+    arcBg:'radial-gradient(circle at 50%,#d0a0ff 0%,#b060ff 30%,rgba(40,0,80,.4) 70%,transparent 100%)',
+    arcSh:'0 0 18px rgba(176,96,255,.9),0 0 40px rgba(176,96,255,.4)',
+    antCol:'#b060ff',
+    badge:'🤔 &nbsp;THINKING', bColor:'#b060ff',
+    hFilter:'drop-shadow(0 0 12px rgba(176,96,255,0.18))', sCls:'thinking',
+  },
+};
+
+function setEmo(emo){
+  const e=EMOS[emo]||EMOS.neutral;
+  curEmo=emo;
+  // Eyebrows
+  browL.setAttribute('d',e.browL);
+  browR.setAttribute('d',e.browR);
+  browL.setAttribute('stroke',e.bCol);
+  browR.setAttribute('stroke',e.bCol);
+  // Lips (only if not talking)
+  if(!speaking){
+    ulip.setAttribute('d',e.ulip);
+    llip.setAttribute('d',e.llip);
+  }
+  // Iris size
+  irisL.setAttribute('rx',26*e.iS); irisL.setAttribute('ry',24*e.iS);
+  irisR.setAttribute('rx',26*e.iS); irisR.setAttribute('ry',24*e.iS);
+  // Pupil size
+  pupilL.setAttribute('rx',e.pS); pupilL.setAttribute('ry',e.pS);
+  pupilR.setAttribute('rx',e.pS); pupilR.setAttribute('ry',e.pS);
+  // Arc
+  arcCore.style.background=e.arcBg;
+  arcCore.style.boxShadow=e.arcSh;
+  // Antenna
+  antOrb.style.background=`radial-gradient(circle at 35% 35%,#fff,${e.antCol} 40%,${e.antCol}bb)`;
+  antOrb.style.boxShadow=`0 0 14px ${e.antCol},0 0 36px ${e.antCol}55,0 0 70px ${e.antCol}22`;
+  // Head filter
+  headSvg.style.filter=e.hFilter;
+  // Badge
+  emoBdg.innerHTML=e.badge;
+  emoBdg.style.color=e.bColor;
+  emoBdg.style.textShadow=`0 0 14px ${e.bColor}`;
+  // State class
+  if(e.sCls&&!speaking&&!thinking) stateEl.className='state-lbl '+e.sCls;
+  // Buttons
+  document.querySelectorAll('.etl').forEach(b=>b.classList.remove('on'));
+  const eb=document.getElementById('et-'+emo); if(eb)eb.classList.add('on');
+}
+
+/* ── BLINK ── */
+function blink(dbl=false){
+  if(thinking)return;
+  const close=()=>{
+    ulidL.setAttribute('ry','35'); ulidR.setAttribute('ry','35');
+    ulidL.setAttribute('cy','127'); ulidR.setAttribute('cy','127');
+    llidL.setAttribute('ry','35'); llidR.setAttribute('ry','35');
+    llidL.setAttribute('cy','130'); llidR.setAttribute('cy','130');
+    lashL.setAttribute('d','M 47 127 Q 88 124 129 127');
+    lashR.setAttribute('d','M 151 127 Q 192 124 233 127');
+  };
+  const open_=()=>{
+    ulidL.setAttribute('ry','3.5'); ulidR.setAttribute('ry','3.5');
+    ulidL.setAttribute('cy','96'); ulidR.setAttribute('cy','96');
+    llidL.setAttribute('ry','3.5'); llidR.setAttribute('ry','3.5');
+    llidL.setAttribute('cy','162'); llidR.setAttribute('cy','162');
+    lashL.setAttribute('d','M 47 96 Q 88 92 129 96');
+    lashR.setAttribute('d','M 151 96 Q 192 92 233 96');
+  };
+  close();
+  setTimeout(open_, dbl?55:130);
+  if(dbl) setTimeout(()=>{close();setTimeout(open_,55);},dbl?270:0);
+}
+function scheduleBlink(){
+  const n=()=>{blink(Math.random()<.18);setTimeout(n,1700+Math.random()*5000);};
+  setTimeout(n,2000);
+}
+
+/* ── MOUSE TRACKING ── */
+function trackMouse(){
+  document.addEventListener('mousemove',e=>{
+    const rect=headSvg.getBoundingClientRect();
+    const cx=rect.left+rect.width/2, cy=rect.top+rect.height*.47;
+    const dx=Math.max(-8,Math.min(8,(e.clientX-cx)/window.innerWidth*16));
+    const dy=Math.max(-5,Math.min(5,(e.clientY-cy)/window.innerHeight*11));
+    pupilL.setAttribute('cx',88+dx); pupilR.setAttribute('cx',192+dx);
+    pupilL.setAttribute('cy',128+dy); pupilR.setAttribute('cy',128+dy);
+  });
+}
+
+/* ── MOUTH ANIMATION ── */
+function startMouth(){
+  if(mouthTimer)return;
+  mcrease.setAttribute('opacity','0');
+  const tick=()=>{
+    if(!speaking){
+      const e=EMOS[curEmo]||EMOS.neutral;
+      ulip.setAttribute('d',e.ulip); llip.setAttribute('d',e.llip);
+      mint_.setAttribute('opacity','0'); mteeth.setAttribute('opacity','0');
+      mcrease.setAttribute('opacity','1'); mouthTimer=null; return;
+    }
+    const o=0.3+Math.random()*0.7;
+    const cy=200+o*26;
+    const w=40+o*5;
+    // Upper lip opens upward
+    ulip.setAttribute('d',`M${140-w},196 C${140-w+10},${190-o*6} ${140-10},${187-o*7} 140,${185-o*8} C${140+10},${187-o*7} ${140+w-10},${190-o*6} ${140+w},196`);
+    // Lower lip opens downward
+    llip.setAttribute('d',`M${140-w},196 C${140-w+14},${cy+2} ${140-9},${cy+5} 140,${cy+6} C${140+9},${cy+5} ${140+w-14},${cy+2} ${140+w},196`);
+    // Interior dark mouth
+    mint_.setAttribute('d',`M${140-w+3},196 Q140,${198+o*4} ${140+w-3},196 Q${140+w-3},${cy} 140,${cy+4} Q${140-w+3},${cy} ${140-w+3},196 Z`);
+    mint_.setAttribute('opacity',`${0.4+o*0.35}`);
+    // Teeth
+    mteeth.setAttribute('d',`M${140-w+8},198 Q140,${202+o*3} ${140+w-8},198 Q${140+w-8},${206+o*3} 140,${208+o*3} Q${140-w+8},${206+o*3} ${140-w+8},198 Z`);
+    mteeth.setAttribute('opacity',`${0.12+o*0.22}`);
+    mouthTimer=setTimeout(tick,63);
+  };
+  tick();
+}
+
+/* ── TTS ── */
+function speak(text){
+  if(!text)return; synth.cancel();
+  const utt=new SpeechSynthesisUtterance(text);
+  const voices=synth.getVoices();
+  const v=voices.find(v=>v.name.includes('Google')&&v.lang.startsWith('en'))
+    ||voices.find(v=>v.lang.startsWith('en')&&(v.name.includes('Natural')||v.name.includes('Wavenet')))
+    ||voices.find(v=>v.lang.startsWith('en'))||voices[0];
+  if(v)utt.voice=v; utt.rate=0.9; utt.pitch=0.85; utt.volume=1;
+  utt.onstart=()=>{
+    speaking=true; setState('SPEAKING...','speaking'); startMouth();
+    arcCore.style.background='radial-gradient(circle at 50%,#afffdd 0%,#00ff99 30%,rgba(0,80,40,.4) 70%,transparent 100%)';
+    arcCore.style.boxShadow='0 0 20px rgba(0,255,153,.95),0 0 50px rgba(0,255,153,.45)';
+  };
+  utt.onend=utt.onerror=()=>{
+    speaking=false;
+    const e=EMOS[curEmo]||EMOS.neutral;
+    arcCore.style.background=e.arcBg; arcCore.style.boxShadow=e.arcSh;
+    setState(listening?'LISTENING...':'READY','');
+  };
+  synth.speak(utt);
+}
+
+function stopAll(){
+  synth.cancel(); speaking=false;
+  if(mouthTimer)clearTimeout(mouthTimer); mouthTimer=null;
+  const e=EMOS[curEmo]||EMOS.neutral;
+  ulip.setAttribute('d',e.ulip); llip.setAttribute('d',e.llip);
+  mint_.setAttribute('opacity','0'); mteeth.setAttribute('opacity','0');
+  mcrease.setAttribute('opacity','1');
+  arcCore.style.background=e.arcBg; arcCore.style.boxShadow=e.arcSh;
+  setState(listening?'LISTENING...':'READY','');
+}
+
+function setState(t,c){stateEl.textContent=t;stateEl.className='state-lbl '+(c||'');}
+
+function feedLog(t,type=''){
+  const d=document.createElement('div');d.className='fi '+type;d.textContent=t;
+  feedEl.prepend(d);while(feedEl.children.length>7)feedEl.removeChild(feedEl.lastChild);
+  lastAct.textContent=t;
+}
+
+/* ── SPEECH RECOGNITION ── */
+function buildRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showErr('⚠ Chrome ya Edge use karo!');return null;}
+  const rec=new SR(); rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
+  rec.onstart=()=>{listening=true;setState('LISTENING...','');micBtn.textContent='🔴 &nbsp;MIC OFF';micBtn.classList.add('active');clearErr();feedLog('[ MIC: ACTIVE ]');};
+  rec.onresult=(ev)=>{
+    let fin='',int_='';
+    for(let i=ev.resultIndex;i<ev.results.length;i++){
+      const t=ev.results[i][0].transcript;
+      ev.results[i].isFinal?fin+=t:int_+=t;
+    }
+    if(int_){transEl.textContent=int_+'...';transEl.style.opacity='.5';}
+    if(fin.trim()){transEl.textContent=fin.trim();transEl.style.opacity='1';if(!thinking)process(fin.trim());}
+  };
+  rec.onerror=(ev)=>{if(ev.error!=='no-speech'&&ev.error!=='aborted')showErr('Mic error: '+ev.error);};
+  rec.onend=()=>{
+    if(listening&&!thinking)setTimeout(()=>{try{rec.start();}catch(e){}},300);
+    else if(!listening){micBtn.innerHTML='🎤 &nbsp;MIC ON';micBtn.classList.remove('active');setState('READY','');}
+  };
+  return rec;
+}
+
+function toggleMic(){
+  if(listening){
+    listening=false;if(recognition)try{recognition.stop();}catch(e){}
+    micBtn.innerHTML='🎤 &nbsp;MIC ON';micBtn.classList.remove('active');
+    setState('READY','');feedLog('[ MIC: OFF ]');
+  }else{
+    if(!recognition)recognition=buildRec();if(!recognition)return;
+    try{recognition.start();listening=true;}catch(e){showErr('Mic error: '+e.message);}
+  }
+}
+
+/* ── API ── */
+async function process(msg){
+  if(!msg.trim())return;
+  thinking=true; setState('PROCESSING...','thinking'); setEmo('thinking'); blink(true);
+  const t0=Date.now();
+  try{
+    const r=await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    const ms=Date.now()-t0;
+    document.getElementById('m-lat').textContent=ms<1000?`${ms}ms`:`${(ms/1000).toFixed(1)}s`;
+    msgCount++;document.getElementById('m-msg').textContent=msgCount;
+    respEl.textContent=d.response||'(no response)';
+    // Auto emotion detection
+    const rl=(d.response||'').toLowerCase();
+    if(/khushi|mubarak|zabardast|wah|great|amazing|tayyar|perfect|shukriya/.test(rl)) setEmo('happy');
+    else if(/maafi|sorry|afsos|nahi kar|mushkil|sad|dukh/.test(rl)) setEmo('sad');
+    else if(/galat|error|nahi ho|wrong|fail|masla|problem/.test(rl)) setEmo('angry');
+    else if(/subhan|wow|oho|aray|waow|hairan|kya baat/.test(rl)) setEmo('surprised');
+    else setEmo('neutral');
+    if(d.commands?.length)d.commands.forEach(c=>feedLog(`[ EXEC: ${c.action.toUpperCase()} ]`,'exec'));
+    if(!d.error)clearErr();
+    speak(d.response);
+  }catch(e){
+    showErr('Backend fail — python main.py chal raha hai?');
+    const em='Server se connection nahi hua. Python main.py chalao please.';
+    respEl.textContent=em; speak(em); setEmo('sad');
+    feedLog('[ ERROR: CONNECTION ]','err');
+  }finally{thinking=false;}
+}
+
+function sendTxt(){
+  const i=document.getElementById('txt-in');const msg=i.value.trim();
+  if(!msg)return;transEl.textContent=msg;transEl.style.opacity='1';i.value='';
+  feedLog(`[ INPUT: "${msg.slice(0,22)}" ]`);process(msg);
+}
+document.getElementById('txt-in').addEventListener('keypress',e=>{if(e.key==='Enter')sendTxt();});
+function q(t){transEl.textContent=t;transEl.style.opacity='1';feedLog(`[ QUICK: ${t} ]`);process(t);}
+async function clearAll(){
+  transEl.textContent='Signal ka intezaar...';respEl.textContent='Ready.';clearErr();
+  lastAct.textContent='[ NONE ]';msgCount=0;document.getElementById('m-msg').textContent='0';
+  setEmo('neutral');feedLog('[ HISTORY: CLEARED ]');
+  await fetch(`${API}/clear`,{method:'POST'}).catch(()=>{});
+}
+function showErr(m){errEl.textContent=m;}
+function clearErr(){errEl.textContent='';}
+
+/* ── PARTICLE CANVAS ── */
+function startCanvas(){
+  const cv=document.getElementById('bgcanvas');
+  const ctx=cv.getContext('2d');
+  let W=cv.width=window.innerWidth,H=cv.height=window.innerHeight;
+  window.addEventListener('resize',()=>{W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;});
+  const stars=Array.from({length:140},()=>({
+    x:Math.random()*W,y:Math.random()*H,
+    r:Math.random()*.9+.2,a:Math.random()*.28+.04,
+    vx:(Math.random()-.5)*.11,vy:(Math.random()-.5)*.11
+  }));
+  const cols=Array.from({length:16},()=>({x:Math.random()*W,y:Math.random()*H,sp:.35+Math.random()*.65,op:Math.random()*.09+.02}));
+  const HC='0123456789ABCDEF';
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const bg=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.8);
+    bg.addColorStop(0,'rgba(4,12,30,1)');bg.addColorStop(.5,'rgba(3,8,20,1)');bg.addColorStop(1,'rgba(2,4,8,1)');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.x=(s.x+s.vx+W)%W;s.y=(s.y+s.vy+H)%H;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,229,255,${s.a})`;ctx.fill();
+    });
+    for(let i=0;i<stars.length;i++)for(let j=i+1;j<stars.length;j++){
+      const d=Math.hypot(stars[i].x-stars[j].x,stars[i].y-stars[j].y);
+      if(d<100){ctx.beginPath();ctx.moveTo(stars[i].x,stars[i].y);ctx.lineTo(stars[j].x,stars[j].y);
+        ctx.strokeStyle=`rgba(0,229,255,${.045*(1-d/100)})`;ctx.lineWidth=.35;ctx.stroke();}
+    }
+    ctx.font='10px monospace';
+    cols.forEach(c=>{
+      c.y+=c.sp;if(c.y>H+150){c.y=-150;c.x=Math.random()*W;}
+      for(let i=0;i<10;i++){ctx.fillStyle=`rgba(0,229,255,${c.op*(1-i/10)})`;ctx.fillText(HC[Math.floor(Math.random()*16)],c.x,c.y-i*13);}
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>synth.getVoices();
+window.addEventListener('load',init);
+</script>
+</body>
+</html>
